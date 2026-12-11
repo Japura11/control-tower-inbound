@@ -39,10 +39,9 @@ PASOS_DIARIO_SUBPROCESO = [
     ("in_transit", "in_transit"),
     ("eventos", "eventos"),
     ("pedidos", "pedidos"),
-    ("bi", "bi"),                  # torre_vista.parquet para Power BI: antes del correo, asi un fallo de Outlook no lo frena
     ("correo+radar", "correo_radar"),
 ]
-PASOS_NOMBRES_DIARIO = ("in_transit", "eventos", "pedidos", "bi", "correo", "radar")
+PASOS_NOMBRES_DIARIO = ("in_transit", "eventos", "pedidos", "correo", "radar")
 
 # ══════════════════════════ CONFIG · CHEQUEO DE CADENA ═══════════════════════
 REVISAR_OUTLOOK = True
@@ -386,10 +385,6 @@ def ejecutar_paso(nombre: str, armado=None):
     if nombre == "pedidos":
         import ingesta
         ingesta.main_pedidos()
-        return None
-    if nombre == "bi":
-        import salidas
-        salidas.main_bi()
         return None
     if nombre == "correo":
         import salidas

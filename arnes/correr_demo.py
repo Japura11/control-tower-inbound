@@ -9,7 +9,6 @@ además correo pasa armar() en memoria al radar eliminando R1):
   1. in_transit (ingesta.main_in_transit)
   2. eventos    (eventos.main_eventos)
   3. pedidos    (ingesta.main_pedidos)
-  3b. bi        (salidas.main_bi -> torre_vista.parquet para Power BI)
   4. correo     (salidas.main_correo -> devuelve armado en memoria)
   5. backfill   (ingesta.main_backfill)
   6. radar      (salidas.main_radar(armado=armado))
@@ -162,7 +161,6 @@ def correr_cadena(fecha_hoy_str: str = FECHA_HOY_DEFAULT, semilla: int = SEMILLA
             "in_transit",
             "eventos",
             "pedidos",
-            "bi",
             "correo",
             "backfill",
             "radar",
@@ -221,7 +219,6 @@ def correr_cadena(fecha_hoy_str: str = FECHA_HOY_DEFAULT, semilla: int = SEMILLA
             "eventos_transito.xlsx",
             "historial_transito.parquet",
             "historial_pedidos.parquet",
-            "torre_vista.parquet",
         ):
             copiar_si_existe(DIR_INBOUND / nombre_arch, dir_dia / nombre_arch)
         copiar_si_existe(DIR_TRACKING / "radar_embarques.html", dir_dia / "radar_embarques.html")
