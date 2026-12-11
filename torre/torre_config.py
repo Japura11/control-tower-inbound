@@ -35,6 +35,7 @@ HIST_PATH              = RUTA_HISTORIAL
 RUTA_HISTORIAL_PEDIDOS = CARPETA / "historial_pedidos.parquet"
 HIST_PEDIDOS_PATH      = RUTA_HISTORIAL_PEDIDOS
 
+RUTA_TORRE_BI          = CARPETA / "torre_vista.parquet"          # contrato f_torre que lee Power BI (vista.COLS_BI)
 RUTA_SALIDA_HTML       = CARPETA_TRACKING / "radar_embarques.html"
 RUTA_PLANTILLA         = DIR_SCRIPT / "radar_embarques_plantilla.html"
 RUTA_CATALOGO          = DIR_SCRIPT / "catalogo_buques.json"      # IMO/MMSI y última posición de cada buque

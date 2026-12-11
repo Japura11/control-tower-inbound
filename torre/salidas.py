@@ -830,6 +830,29 @@ def main_radar(armado=None) -> None:
         webbrowser.open(C.RUTA_SALIDA_HTML.as_uri())
 
 
+def main_bi() -> None:
+    """Escribe torre_vista.parquet (contrato vista.COLS_BI) para Power BI. Escritura atomica: el BI nunca lee un
+    archivo a medias. No toca historiales ni hojas: es una vista derivada que se rehace entera en cada corrida."""
+    t0 = time.perf_counter()
+    log_radar.info("=== BI · torre_vista.parquet ===")
+    bi = V.tabla_bi()
+    assert list(bi.columns) == V.COLS_BI, f"torre_vista con columnas fuera de contrato: {list(bi.columns)}"
+    assert len(bi), "torre_vista salio vacia: el seguimiento no trae lineas — revisar in_transit y eventos"
+    duplicadas = bi.duplicated(["key", "so_433"]).sum()
+    assert duplicadas == 0, f"{duplicadas} filas repetidas por key x 433: el cruce multiplico"
+    por_emb = bi.drop(columns=[c for c in bi.columns if c not in V.COLS_BI_EMBARQUE]).drop_duplicates()
+    assert por_emb["embarque"].is_unique, "un embarque salio con atributos distintos entre filas (hito, ETA o SLA)"
+    tmp = C.RUTA_TORRE_BI.with_name(C.RUTA_TORRE_BI.stem + ".tmp.parquet")
+    bi.to_parquet(tmp, index=False)
+    C.reemplazar_atomico(tmp, C.RUTA_TORRE_BI)
+    emb = bi.drop_duplicates("embarque")
+    log_radar.info("bi: %d filas · %d lineas · %d embarques %s · %d fuera de SLA · %d alerta ETA · %d 433 pendientes SAP",
+                   len(bi), bi["key"].nunique(), len(emb), emb["hito"].value_counts().to_dict(),
+                   int(emb["fuera_sla"].sum()), int(emb["alerta_eta"].sum()),
+                   bi.loc[bi["estado_sap"].eq("pendiente"), "so_433"].nunique())
+    log_radar.info("bi -> %s (%.0f s)", C.RUTA_TORRE_BI, time.perf_counter() - t0)
+
+
 def main_salidas() -> None:
     """Ejecuta correo y radar en el mismo proceso compartiendo vista.armar() en memoria (R1)."""
     armado = main_correo()
